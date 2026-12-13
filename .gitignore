@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+
+*~
+*.swp
+*.bak
+*.orig
+*.rej
+*.tmp
+.DS_Store
+
+config/hypr/lawliet/couleurs_auto.lua
+config/noctalia/chemins.toml
+config/noctalia/avatar-rond.png
+
+lawliet-sauvegardes/
+*.log

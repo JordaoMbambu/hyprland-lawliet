@@ -1,0 +1,224 @@
+# Lawliet Ultime : configuration de Noctalia (barre, dock, panneaux, thème).
+#
+# Vérifier ce fichier :   noctalia config validate
+# Noctalia relit ce fichier dès qu'il est enregistré.
+#
+# Attention : ce que tu changes dans la fenêtre de réglages (SUPER+I) est
+# enregistré dans ~/.local/state/noctalia/settings.toml et passe AVANT ce
+# fichier. Si une valeur d'ici semble ignorée, regarde là-bas.
+#
+# Les chemins propres à ta machine (fonds d'écran, favoris du dock) sont dans
+# chemins.toml, écrit par le script d'installation.
+
+# ── Thème : palette Lawliet, jour le matin, nuit le soir ────────────────────
+[theme]
+mode              = "auto"       # auto | light | dark
+source            = "custom"
+custom_palette    = "Lawliet"    # ~/.config/noctalia/palettes/Lawliet.json
+sync_color_scheme = true         # prévient aussi les applications (clair/sombre)
+
+[theme.templates]
+# Applications recolorées à chaque bascule : GTK 3 et 4, Qt, kitty.
+enable_builtin_templates   = true
+builtin_ids                = ["gtk3", "gtk4", "qt", "kitty"]
+enable_community_templates = false
+
+# Couleurs pour Hyprland (contours et rebords des fenêtres)
+[theme.templates.user.lawliet_hyprland]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/lawliet-hyprland.lua"
+output_path = "$XDG_CONFIG_HOME/hypr/lawliet/couleurs_auto.lua"
+post_hook   = "hyprctl reload config-only"
+
+# Heures de bascule. Aucune géolocalisation, aucun accès réseau.
+[location]
+auto_locate     = false
+custom_schedule = true
+sunrise         = "07:00"   # début du mode jour
+sunset          = "19:00"   # début du mode nuit
+
+# Icônes et fond d'écran suivent le mode (voir scripts/mode.sh)
+[hooks]
+started            = "~/.config/noctalia/scripts/mode.sh"
+theme_mode_changed = "~/.config/noctalia/scripts/mode.sh"
+
+# ── Comportement général ───────────────────────────────────────────────────
+[shell]
+font_family          = "Adwaita Sans"
+polkit_agent         = true    # fenêtres « mot de passe administrateur »
+setup_wizard_enabled = false   # pas d'assistant au premier lancement : tout est déjà réglé ici
+offline_mode         = true    # aucun appel réseau (météo, catalogues en ligne, greffons)
+telemetry_enabled    = false
+external_ip_enabled  = false
+
+[shell.shadow]
+direction = "down"
+alpha     = 0.45
+
+[shell.panel]
+transparency_mode = "soft"
+border_color      = "primary"
+border_width      = 2.0
+
+[shell.launcher]
+default_view         = "all"
+search_position      = "top"
+fetch_exchange_rates = false
+
+[shell.window_switcher]
+mru = true    # Alt+Tab : la fenêtre utilisée juste avant vient en premier
+
+[weather]
+enabled = false
+
+# Greffons : aucun, et aucune source. Sans ça, Noctalia clone deux dépôts depuis
+# GitHub à chaque démarrage, même avec offline_mode (constaté en test).
+[plugins]
+auto_update = "none"
+enabled     = []
+
+[[plugins.source]]
+name     = "official"
+kind     = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+enabled  = false
+
+[[plugins.source]]
+name     = "community"
+kind     = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+enabled  = false
+
+# Éclairage nocturne : coupé, comme dans ta session GNOME.
+# Il s'active depuis les réglages rapides (SUPER+N) et suit les heures ci-dessus.
+[nightlight]
+enabled           = false
+temperature_night = 4000
+
+# Veille automatique : rien d'activé, comme dans ta session GNOME.
+# Pour verrouiller après 10 minutes sans activité, passe enabled à true.
+[idle.behavior.lock]
+action  = "lock"
+timeout = 600
+enabled = false
+
+[idle.behavior.screen-off]
+action  = "screen_off"
+timeout = 660
+enabled = false
+
+# Écran de verrouillage : pas d'empreinte, seulement le mot de passe.
+# Si Noctalia écoute le lecteur quand le capot se ferme, la veille le coupe en
+# plein travail et il reste bloqué jusqu'au prochain redémarrage (constaté avec
+# un lecteur Elan). Passe à true si ton lecteur n'a pas ce défaut. L'empreinte
+# reste disponible pour sudo et pour l'écran de connexion.
+[lockscreen]
+fingerprint = false
+# Durée de l'animation d'apparition, en millisecondes (1500 d'origine).
+transition_duration = 400
+
+# ── Coin actif : pousser la souris en haut à gauche ouvre le lanceur ───────
+[hot_corners]
+enabled  = true
+delay_ms = 120
+
+[hot_corners.top_left]
+action = "launcher"
+
+# ── Notifications et indicateurs ───────────────────────────────────────────
+[notification]
+position     = "top_center"   # sous l'horloge, comme dans GNOME
+border_color = "primary"
+border_width = 2.0
+
+[osd]
+position     = "bottom_center"
+border_color = "primary"
+border_width = 2.0
+
+# ── Barre du haut ──────────────────────────────────────────────────────────
+[bar]
+order = ["default"]
+
+[bar.default]
+position             = "top"
+thickness            = 38
+margin_edge          = 8       # barre détachée du bord de l'écran
+margin_ends          = 14
+radius               = 14
+concave_edge_corners = false
+background_opacity   = 0.94
+border               = "primary"
+border_width         = 2.0
+shadow               = true
+padding              = 8
+widget_spacing       = 6
+
+# Barre cachée : elle apparaît quand la souris touche le haut de l'écran
+auto_hide            = true
+reserve_space        = false   # les fenêtres prennent toute la hauteur
+font_weight          = 600
+
+# Chaque élément dans sa pastille
+capsule         = true
+capsule_fill    = "surface_container"
+capsule_radius  = 9.0
+capsule_padding = 8
+
+start  = ["launcher", "workspaces", "active_window"]
+center = ["clock"]
+end    = ["tray", "group:systeme", "battery", "theme_mode", "notifications", "control-center", "session"]
+
+[[bar.default.capsule_group]]
+id      = "systeme"
+members = ["network", "bluetooth", "volume"]
+
+# Bouton du lanceur : pastille de la couleur d'accent
+[widget.launcher]
+glyph        = "grid-dots"
+capsule_fill = "primary"
+color        = "on_primary"
+
+[widget.workspaces]
+style          = "regular"
+show_labels    = true
+focused_color  = "primary"
+occupied_color = "secondary"
+empty_color    = "outline_variant"
+
+[widget.active_window]
+max_length = 280
+
+[widget.clock]
+format         = "{:%a %d %b   %H:%M}"
+tooltip_format = "{:%A %d %B %Y}"
+
+[widget.network]
+show_label = false
+
+[widget.volume]
+show_label = false
+
+# Bouton d'extinction : pastille rouge
+[widget.session]
+capsule_fill = "error"
+color        = "on_error"
+
+# ── Dock du bas ────────────────────────────────────────────────────────────
+# Visible quand le bureau est vide, caché dès qu'une fenêtre est ouverte (elle
+# garde alors toute la hauteur). Il revient quand la souris touche le bas de
+# l'écran. Les applications épinglées sont dans chemins.toml.
+[dock]
+enabled              = true
+position             = "bottom"
+auto_hide            = false
+smart_auto_hide      = true
+reserve_space        = false
+icon_size            = 44
+radius               = 16
+margin_edge          = 8
+concave_edge_corners = false
+background_opacity   = 0.94
+border               = "primary"
+border_width         = 2.0
+show_dots            = true
+launcher_position    = "start"
